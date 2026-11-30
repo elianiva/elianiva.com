@@ -29,8 +29,13 @@ export default defineConfig({
   include: ["./app/**/*.{ts,tsx}", "./panda/**/*.ts"],
   exclude: [],
   outdir: "styled-system",
-  globalCss: { ...globalCss, ...highlightStyles, ...proseStyles },
-
+  globalCss: {
+    ...globalCss,
+    ...highlightStyles,
+    ...proseStyles,
+    // Both fragments declare variables on `:root`; a plain spread keeps only the last.
+    ":root": { ...globalCss[":root"], ...highlightStyles[":root"] },
+  },
   globalVars,
   // Hover motion only for a mouse or trackpad: a tap would leave it stuck on.
   conditions: {
