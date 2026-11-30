@@ -25,10 +25,12 @@ const TEXT = {
 export default defineConfig({
   presets: ["@pandacss/preset-base", "@pandacss/preset-panda"],
   preflight: true,
+  optimize: { removeUnusedTokens: true, removeUnusedKeyframes: true },
   include: ["./app/**/*.{ts,tsx}", "./panda/**/*.ts"],
   exclude: [],
   outdir: "styled-system",
   globalCss: { ...globalCss, ...highlightStyles, ...proseStyles },
+
   globalVars,
   // Hover motion only for a mouse or trackpad: a tap would leave it stuck on.
   conditions: {
