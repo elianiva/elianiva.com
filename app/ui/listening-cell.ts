@@ -75,7 +75,7 @@ export const ListeningCellNoDeps = Html.component({
       0,
       5,
     );
-    if (!track?.art) return ListeningEmpty(h, track, !AsyncResult.isInitial(result));
+    if (!track) return ListeningEmpty(h, track, !AsyncResult.isInitial(result));
     const now = Date.now();
     return GCell(h, {
       linked: true,
@@ -122,28 +122,50 @@ export const ListeningCellNoDeps = Html.component({
               }),
               track.nowPlaying && css({ _motionSafe: { animation: "spin 4s linear infinite" } }),
             ),
-            h.img
-              .class(
-                css({
-                  position: "relative",
-                  width: "full",
-                  height: "full",
-                  objectFit: "cover",
-                  opacity: "0.9",
-                  xl: {
-                    aspectRatio: "1",
-                    height: "auto",
-                    opacity: "1",
-                    boxShadow: "3px 3px 0 rgb(190 24 93 / 0.18)",
-                  },
-                }),
-              )
-              .attrs({
-                src: track.art,
-                alt: track.album ? `${track.album} cover` : "",
-                decoding: "async",
-                loading: "lazy",
-              }),
+            track.art
+              ? h.img
+                  .class(
+                    css({
+                      position: "relative",
+                      width: "full",
+                      height: "full",
+                      objectFit: "cover",
+                      opacity: "0.9",
+                      xl: {
+                        aspectRatio: "1",
+                        height: "auto",
+                        opacity: "1",
+                        boxShadow: "3px 3px 0 rgb(190 24 93 / 0.18)",
+                      },
+                    }),
+                  )
+                  .attrs({
+                    src: track.art,
+                    alt: track.album ? `${track.album} cover` : "",
+                    decoding: "async",
+                    loading: "lazy",
+                  })
+              : h.span
+                  .attr("aria-hidden", "true")
+                  .class(
+                    css({
+                      position: "relative",
+                      display: "grid",
+                      width: "full",
+                      height: "full",
+                      placeItems: "center",
+                      bg: "pink.200",
+                      fontFamily: "mono",
+                      fontSize: "5xl",
+                      color: "pink.500",
+                      xl: {
+                        aspectRatio: "1",
+                        height: "auto",
+                        boxShadow: "3px 3px 0 rgb(190 24 93 / 0.18)",
+                      },
+                    }),
+                  )
+                  .children("♪"),
             // The case's hinge: a lighter strip down the left edge.
             h.span.attr("aria-hidden", "true").class(
               css({
