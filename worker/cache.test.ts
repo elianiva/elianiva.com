@@ -293,3 +293,38 @@ it("no KV namespace → loads every time, still returns fallback on error", asyn
   expect(val).toBe("ok");
   expect(loads).toBe(1);
 });
+
+it("a load that returns null is not stored and falls back", async () => {
+  const { ns, store } = fakeKv();
+  const val = await Effect.runPromise(
+    Effect.gen(function* () {
+      const cache = yield* KvCache;
+      return yield* cache.getOrElse<string | null, never, never>({
+        key: "test-null",
+        ttl: Duration.hours(24),
+        fallback: "fallback",
+        load: Effect.succeed(null),
+      });
+    }).pipe(provideCache(ns)),
+  );
+  expect(val).toBe("fallback");
+  expect(store.has("cache:test-null")).toBe(false);
+});
+
+it("a stored null entry counts as a miss and is replaced", async () => {
+  const { ns, store } = fakeKv();
+  store.set("cache:test-poisoned", JSON.stringify({ value: null, at: Date.now() }));
+  const val = await Effect.runPromise(
+    Effect.gen(function* () {
+      const cache = yield* KvCache;
+      return yield* cache.getOrElse<string | null, never, never>({
+        key: "test-poisoned",
+        ttl: Duration.hours(24),
+        fallback: null,
+        load: Effect.succeed("real"),
+      });
+    }).pipe(provideCache(ns)),
+  );
+  expect(val).toBe("real");
+  expect(JSON.parse(store.get("cache:test-poisoned")!).value).toBe("real");
+});

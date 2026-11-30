@@ -15,8 +15,8 @@ export type CacheScheduler = (promise: Promise<unknown>) => void;
  * A fresh entry is returned directly. A stale entry is returned immediately,
  * then refreshed in the background so the next visit sees the new value. When
  * no scheduler is available, the refresh happens inline instead. On any load
- * failure the last good value is kept, and the caller's fallback is used only
- * when nothing is cached. `getOrElse` therefore has an empty error channel.
+ * failure, including a load that returns `null` or `undefined`, the last good value
+ * is kept, and the caller's fallback is used only when nothing is cached. `getOrElse` therefore has an empty error channel.
  */
 export class KvCache extends Context.Service<
   KvCache,
@@ -50,12 +50,15 @@ export class KvCache extends Context.Service<
             Effect.orElseSucceed(() => null),
           );
           // A corrupted entry is treated as a miss, not a crash.
-          const entry =
+          const parsed =
             raw === null
               ? null
               : yield* Effect.try(() => JSON.parse(raw) as Entry).pipe(
                   Effect.orElseSucceed(() => null),
                 );
+          // An entry holding no data is a miss too: it can only be a value an older
+          // version stored, and serving it would blank a section until it expired.
+          const entry = parsed && parsed.value != null ? parsed : null;
           if (entry && Date.now() - entry.at < Duration.toMillis(ttl)) {
             return entry.value as A;
           }
@@ -77,7 +80,12 @@ export class KvCache extends Context.Service<
           load.pipe(
             Effect.catchDefect((defect) => Effect.fail(defect)),
             Effect.match({
-              onSuccess: (value) => ({ tag: "ok" as const, value }),
+              // `null` means the load found nothing. It is never stored: a cached
+              // "nothing" would be served as fresh for the whole TTL.
+              onSuccess: (value) =>
+                value == null
+                  ? { tag: "err" as const, error: new Error("load returned no data") }
+                  : { tag: "ok" as const, value },
               onFailure: (error) => ({ tag: "err" as const, error }),
             }),
           );
