@@ -1,23 +1,30 @@
 import type { Renderer } from "@effect/ui";
 import { Html, HtmlServer } from "@effect/ui/html";
 import { Effect, Layer, Schema } from "effect";
-import type { Definition } from "./island/define";
-import { ListeningCell } from "./islands/ListeningCell";
-import { MusicBody } from "./islands/MusicBody";
-import { ScrobbleCount } from "./islands/ScrobbleCount";
+import { wrap } from "./island/define";
 import { JsonApi, JsonApiError } from "./queries/JsonApi";
-// Static imports of the islands' own components, so the bundle keeps the
-// Worker in one module instead of splitting each `component()` into a chunk.
-import "./ui/listening-cell";
-import "./ui/music-body";
+import { ListeningCell } from "./ui/listening-cell";
+import { MusicBody, ScrobbleCount } from "./ui/music-body";
 
 /**
  * The prerendered pages ship the music islands with data from the last deploy.
  * The site Worker renders those islands again on each request with the current
  * data, and writes the query results into the page's state, so the browser
  * shows real data in the HTML and does not fetch it again when it hydrates.
+ *
+ * The roots are built here from the components, not from `app/islands/*.ts`:
+ * those import their components lazily, and a module both imported and
+ * lazily imported is bundled behind init wrappers whose order broke the
+ * Worker at startup. Keep this file's imports static.
  */
-const LIVE: Record<string, Definition> = { ListeningCell, MusicBody, ScrobbleCount };
+const noProps = Schema.Struct({});
+const LIVE: Record<string, { root: unknown; decodeProps: (json: unknown) => unknown }> =
+  Object.fromEntries(
+    Object.entries({ ListeningCell, MusicBody, ScrobbleCount }).map(([name, component]) => [
+      name,
+      { root: wrap(component, noProps), decodeProps: Schema.decodeUnknownSync(noProps) },
+    ]),
+  );
 
 /** The pages that hold a live island. */
 export const livePages = new Set(["/", "/music"]);
@@ -112,7 +119,7 @@ export const renderLiveIslands = (html: string, api: JsonApi["Service"]): Promis
           key: segment.slice(segment.indexOf("[") + 1, -1),
           start,
           end: end + close.length,
-          root: yield* Effect.promise(() => definition.root()),
+          root: definition.root,
           props: definition.decodeProps(JSON.parse(json)),
         });
         signature += `${name}:${json};`;

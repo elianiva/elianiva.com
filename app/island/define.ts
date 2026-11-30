@@ -51,6 +51,38 @@ type Args<Props> = {} extends Props
   ? [options?: { props?: Props; load?: Load }]
   : [options: { props: Props; load?: Load }];
 
+/**
+ * The root an island renders and hydrates as. Always wrapped: an island is hydrated alone, and only an
+ * instance with a child component of its own has markers around its nodes for the browser to find.
+ * A plain component child has none. `app/edge.ts` wraps the live islands with this too.
+ */
+export const wrap = <P>(
+  component: Component.Any,
+  props: Schema.Codec<P, any>,
+  fallback?: (h: Html.H<never>, props: P) => View.Content<never, never>,
+): Root =>
+  Html.component({
+    name: WRAPPER,
+    props,
+    model: Schema.Struct({}),
+    message: Schema.Never,
+  }).make({
+    init: () => ({}),
+    update: ($) => $.model,
+    view: (h) =>
+      (
+        component as unknown as (
+          h: Html.H<never>,
+          options: { key: string; props: P; fallback?: () => View.Content<never, never> },
+        ) => View.Content<never, never>
+      )(h as never, {
+        key: "island",
+        props: h.props as P,
+        // A component provided a Layer with `server: false` shows this until the Layer is up.
+        ...(fallback && { fallback: () => fallback(h as never, h.props as P) }),
+      }),
+  }) as unknown as Root;
+
 export const define = <S extends Schema.Codec<any, any>>(options: {
   /** Imported lazily, so the component lands in a chunk of its own. */
   component: () => Promise<Component.Any>;
@@ -73,30 +105,12 @@ export const define = <S extends Schema.Codec<any, any>>(options: {
     load: options.load ?? "visible",
     layers: options.layers ?? [],
     root: () =>
-      (root ??= options.component().then((component) => (self.resolved = wrap(component)))),
+      (root ??= options
+        .component()
+        .then((component) => (self.resolved = wrap(component, options.props, options.fallback)))),
     encodeProps: (props) => Schema.encodeUnknownSync(json)(props),
     decodeProps: (encoded) => Schema.decodeUnknownSync(json)(encoded),
   };
-  // Always wrapped: an island is hydrated alone, and only an instance with a child component of its
-  // own has markers around its nodes for the browser to find. A plain component child has none.
-  const wrap = (component: Component.Any): Root =>
-    Html.component({
-      name: WRAPPER,
-      props: options.props,
-      model: Schema.Struct({}),
-      message: Schema.Never,
-    }).make({
-      init: () => ({}),
-      update: ($) => $.model,
-      view: (h) =>
-        (component as unknown as Provided)(h as never, {
-          key: "island",
-          props: h.props,
-          // A component provided a Layer with `server: false` shows this until the Layer is up.
-          ...(options.fallback && { fallback: () => options.fallback!(h as never, h.props) }),
-        }),
-    }) as unknown as Root;
-
   type Provided = (
     h: Html.H<never>,
     options: { key: string; props: S["Type"]; fallback?: () => View.Content<never, never> },
