@@ -98,3 +98,13 @@ export type GitHubContributionsResponse = {
     };
   };
 };
+
+/** My latest public activity, picked out of GitHub's public events. */
+export type GitHubActivity = {
+  push: { repo: string; at: string; message: string | null } | null;
+  release: { repo: string; tag: string; at: string } | null;
+  starred: { repo: string; at: string } | null;
+  pr: { repo: string; number: number; title: string; at: string; merged: boolean } | null;
+  /** Repos pushed to in the last week, busiest first. */
+  recent: { repo: string; commits: number }[];
+};

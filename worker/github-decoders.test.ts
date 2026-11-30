@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { Effect } from "effect";
 import { decodeContributions, decodePRs } from "./github.service";
+import { parseActivity } from "./github-activity";
 
 /**
  * The `github-contributions` production failure: when the GitHub API answers
@@ -87,5 +88,49 @@ describe("GitHub response decoders", () => {
       } as never),
     );
     expect(result).toEqual([]);
+  });
+});
+
+describe("parseActivity", () => {
+  const now = Date.parse("2026-11-30T00:00:00Z");
+
+  it("rejects a body that is not a list, such as a rate-limit error", async () => {
+    const error = await Effect.runPromise(
+      parseActivity({ message: "API rate limit exceeded" }, now).pipe(Effect.flip),
+    );
+    expect(error.message).toContain("unexpected GitHub events shape");
+  });
+
+  it("counts only pushes from the last week and skips my own repos for pull requests", async () => {
+    const push = (repo: string, at: string, size: number) => ({
+      type: "PushEvent",
+      repo: { name: repo },
+      created_at: at,
+      payload: { size, commits: [{ message: "fix: a\n\nbody" }] },
+    });
+    const result = await Effect.runPromise(
+      parseActivity(
+        [
+          push("elianiva/a", "2026-11-29T00:00:00Z", 3),
+          push("elianiva/b", "2026-11-20T00:00:00Z", 9),
+          {
+            type: "PullRequestEvent",
+            repo: { name: "elianiva/own" },
+            created_at: "2026-11-28T00:00:00Z",
+            payload: { action: "opened", pull_request: { number: 1, title: "own" } },
+          },
+          {
+            type: "PullRequestEvent",
+            repo: { name: "other/lib" },
+            created_at: "2026-11-27T00:00:00Z",
+            payload: { action: "opened", pull_request: { number: 7, title: "theirs" } },
+          },
+        ],
+        now,
+      ),
+    );
+    expect(result.recent).toEqual([{ repo: "elianiva/a", commits: 3 }]);
+    expect(result.push?.message).toBe("fix: a");
+    expect(result.pr).toMatchObject({ repo: "other/lib", number: 7, merged: false });
   });
 });

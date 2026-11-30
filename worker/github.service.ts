@@ -1,6 +1,7 @@
 import { Context, Duration, Effect, Layer } from "effect";
 import { Octokit } from "octokit";
 import { KvCache } from "./cache";
+import { parseActivity } from "./github-activity";
 import type {
   GitHubPullRequest,
   GroupedPRs,
@@ -8,6 +9,7 @@ import type {
   PRContributionsResponse,
   GitHubContributionsResponse,
   ContributionDay,
+  GitHubActivity,
 } from "./github-types";
 
 const PR_CONTRIBUTIONS_QUERY = `
@@ -286,9 +288,30 @@ export type ContributionsResponse = {
 
 const EMPTY_PRS: { grouped: GroupedPRs; totalPRs: number } = { grouped: [], totalPRs: 0 };
 
+const EMPTY_ACTIVITY: GitHubActivity = {
+  push: null,
+  release: null,
+  starred: null,
+  pr: null,
+  recent: [],
+};
+
+function fetchActivity(octokit: Octokit, username: string): Effect.Effect<GitHubActivity, Error> {
+  return Effect.gen(function* () {
+    const events: unknown = yield* Effect.tryPromise({
+      try: async () =>
+        (await octokit.request("GET /users/{username}/events/public", { username, per_page: 100 }))
+          .data,
+      catch: (e) => new Error(String(e)),
+    });
+    return yield* parseActivity(events);
+  });
+}
+
 interface GithubServiceShape {
   readonly getPRs: () => Effect.Effect<{ grouped: GroupedPRs; totalPRs: number }>;
   readonly getContributions: () => Effect.Effect<ContributionsResponse | null>;
+  readonly getActivity: () => Effect.Effect<GitHubActivity>;
 }
 
 export class GitHubService extends Context.Service<GitHubService, GithubServiceShape>()("GitHub") {
@@ -306,6 +329,7 @@ export class GitHubService extends Context.Service<GitHubService, GithubServiceS
           return {
             getPRs: () => Effect.succeed(EMPTY_PRS),
             getContributions: () => Effect.succeed(null),
+            getActivity: () => Effect.succeed(EMPTY_ACTIVITY),
           };
         }
 
@@ -333,7 +357,16 @@ export class GitHubService extends Context.Service<GitHubService, GithubServiceS
           });
         });
 
-        return { getPRs, getContributions };
+        const getActivity = Effect.fn("GitHub.getActivity")(function* () {
+          return yield* cache.getOrElse({
+            key: "github-activity",
+            ttl: Duration.hours(24),
+            fallback: EMPTY_ACTIVITY,
+            load: fetchActivity(octokit, USERNAME),
+          });
+        });
+
+        return { getPRs, getContributions, getActivity };
       }),
     );
   }

@@ -69,6 +69,10 @@ export const apiRoutes = <R>(runtime: Effect.Effect<ApiRuntime, never, R>) => {
       github((s) => s.getContributions()),
     ),
     get(
+      "/api/github/activity",
+      github((s) => s.getActivity()),
+    ),
+    get(
       "/api/music/recent",
       lastfm((s) => s.getRecentTracks()),
     ),

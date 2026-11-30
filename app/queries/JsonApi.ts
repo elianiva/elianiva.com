@@ -25,6 +25,9 @@ export class JsonApi extends Context.Service<
       return JsonApi.of({
         get: (url) =>
           client.get(url).pipe(
+            // The `traceparent` header fails the CORS preflight of third-party APIs
+            // such as api.github.com, which do not list it as allowed.
+            Effect.provideService(HttpClient.TracerPropagationEnabled, false),
             Effect.flatMap((response) => response.json),
             Effect.mapError((cause) => new JsonApiError({ url, reason: String(cause) })),
           ),
