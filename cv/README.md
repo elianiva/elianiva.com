@@ -17,11 +17,11 @@ Both surfaces describe the same person, so the site holds the records and the CV
 reads them. Nothing about the CV is written twice.
 
 ```
-src/data/work-experience.ts   every role, with a `cv` flag
-src/data/education.ts         every school
-src/data/profile.ts           name, email, and links
-src/types/technology.ts       every technology slug and its display name
-src/content/projects/*.mdx    every project, with an optional `cv` block
+app/data/work-experience.ts     every role, with a `cv` flag
+app/data/education.ts           every school
+app/data/profile.ts             name, email, and links
+app/data/types/technology.ts    every technology slug and its display name
+app/content/projects/*.md       every project, with an optional `cv` block
         │
         │  pnpm gen:cv
         ▼
@@ -52,7 +52,7 @@ offline.
 
 ## Edit
 
-Put content changes in `src/data` or `src/content/projects`, never in `data.json`.
+Put content changes in `app/data` or `app/content/projects`, never in `data.json`.
 A role is on the CV when its `cv` flag is true:
 
 ```ts
@@ -84,11 +84,11 @@ way.
 | `city`         | both     | Optional. Omit it where the role has no single city.                                                                      |
 | `country`      | both     | The site shows a lower-case country badge; the CV joins it to `city`.                                                     |
 | `period`       | both     | `["2026-01", null]`. A `null` end reads as `Present`.                                                                     |
-| `technologies` | both     | Slugs from `src/types/technology.ts`. The site prints `#slug`, the CV prints the label.                                   |
+| `technologies` | both     | Slugs from `app/data/types/technology.ts`. The site prints `#slug`, the CV prints the label.                              |
 | `stack`        | projects | `[name, url]` pairs. The site links each one; the CV prints the names.                                                    |
 | `demo`         | projects | The CV links the demo when there is one, and the source otherwise.                                                        |
 
-New technology slug: add it to `technologyLabels` in `src/types/technology.ts`.
+New technology slug: add it to `technologyLabels` in `app/data/types/technology.ts`.
 The slug is then valid everywhere a role can name a technology, and the CV has
 its display name, because there is only the one list.
 

@@ -1,7 +1,8 @@
 services:
   web:
-    # TanStack Start dev server (server.port: 3000 in vite.config.ts) with hot reload.
-    # GH_TOKEN / LASTFM_API_KEY are read per request by server functions.
+    # Vite dev server (server.port: 3000 in vite.config.ts) with hot reload.
+    # GH_TOKEN / LASTFM_API_KEY are read per request by the local API behind
+    # /api/*.
     # Export real values for live GitHub/music data; without them the
     # GitHub/music sections degrade to empty data via their service fallbacks.
     command: >-

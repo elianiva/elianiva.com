@@ -80,7 +80,7 @@ As for the pagination, it was a bit tricky. I found a good tutorial that helped 
 
 The mobile version is finished. (Yay!) I can finally make the desktop version. First thing first, I changed to navbar to make it more suitable for the desktop. I removed the hamburger and changed it to text menu that has a hover effect.
 
-![navbar](/assets/posts/making-of-my-site-2/card.webp)
+![navbar](/assets/posts/making-of-my-site-2/navbar.webp)
 
 After doing that, I made the card component to be side by side. Here's what I mean.
 

@@ -1,5 +1,5 @@
 /**
- * Design tokens for the OG card, mirrored from `src/styles.css` and the
+ * Design tokens for the OG card, mirrored from `app/styles.css` and the
  * computed values of the live site.
  *
  * These are duplicated rather than imported because the card renders through

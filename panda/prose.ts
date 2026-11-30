@@ -4,7 +4,7 @@
  * `highlightStyles` from `./highlight`.
  *
  * It is the old `prose prose-pink` (Tailwind typography's base size, 1rem) with
- * the site's overrides from `src/styles.css` folded in, so each selector holds
+ * the site's overrides from `app/styles.css` folded in, so each selector holds
  * the final result. Every rule keeps the typography plugin's
  * `:not(:where(.not-prose, .not-prose *))` guard, which the headings in
  * `app/ui/prose.ts` use to opt out and style themselves.
@@ -191,7 +191,7 @@ const typography = rules([
   ],
 ]);
 
-/** The site's overrides from `src/styles.css`, over the typography above. */
+/** The site's overrides from `app/styles.css`, over the typography above. */
 const site = rules([
   ["p", { textAlign: "justify", marginTop: "0", marginBottom: "1.5rem" }],
   [

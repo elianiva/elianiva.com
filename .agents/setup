@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Orb setup for elianiva.com — TanStack Start site deployed via Alchemy to Cloudflare.
+# Orb setup for elianiva.com — Effect UI site deployed via Alchemy to Cloudflare.
 # Runs once on a fresh orb (and again on stale snapshots). Must stay fast, non-interactive, idempotent.
 set -euo pipefail
 
