@@ -37,6 +37,15 @@ class Website extends Cloudflare.Website.StaticSite<Website>()(
         notFoundHandling: "404-page",
       },
       env: { API: api },
+      build: {
+        // Alchemy marks top-level calls in `@effect/*` as pure by default. That
+        // deletes `@effect/ui`'s `Query` registration, a bare `queryCore.load()`
+        // call, and every component with queries then throws.
+        pure: {
+          replaceDefaults: true,
+          packages: ["effect", "alchemy", "@alchemy.run/*", "@distilled.cloud/*"],
+        },
+      },
       dev: {
         port: 3000,
         strictPort: true,
