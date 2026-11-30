@@ -150,7 +150,8 @@ export class LastFM extends Context.Service<
             fallback: EMPTY_TRACKS,
             load: Effect.gen(function* () {
               const data = yield* fetchJson<LastFmResp>(
-                apiUrl("user.getrecenttracks", { limit: 100, extended: 1 }),
+                // `/music` renders every track on the edge, and each costs CPU there: 30 fill its grid.
+                apiUrl("user.getrecenttracks", { limit: 30, extended: 1 }),
               );
               if (!data.recenttracks) {
                 return yield* Effect.fail(new Error("Last.fm returned no recent tracks payload"));
