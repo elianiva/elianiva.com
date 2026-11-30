@@ -386,7 +386,7 @@ export const MusicBodyNoDeps = Html.component({
   },
 });
 export const MusicBody = MusicBodyNoDeps.pipe(
-  Component.provide([GetTopLists.layer, GetRecentTracks.layer], { server: false }),
+  Component.provide([GetTopLists.layer, GetRecentTracks.layer]),
 );
 
 export const countStyle = css({
@@ -423,6 +423,4 @@ export const ScrobbleCountNoDeps = Html.component({
       );
   },
 });
-export const ScrobbleCount = ScrobbleCountNoDeps.pipe(
-  Component.provide(GetTopLists.layer, { server: false }),
-);
+export const ScrobbleCount = ScrobbleCountNoDeps.pipe(Component.provide(GetTopLists.layer));

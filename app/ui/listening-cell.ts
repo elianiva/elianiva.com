@@ -292,6 +292,4 @@ export const ListeningCellNoDeps = Html.component({
     });
   },
 });
-export const ListeningCell = ListeningCellNoDeps.pipe(
-  Component.provide(GetRecentTracks.layer, { server: false }),
-);
+export const ListeningCell = ListeningCellNoDeps.pipe(Component.provide(GetRecentTracks.layer));

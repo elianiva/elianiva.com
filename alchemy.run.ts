@@ -9,7 +9,8 @@ import Api from "./worker/worker";
  * `Website` serves the prerendered site from static assets. Effect UI's
  * `HtmlServerVite` plugin writes one HTML file per page into `dist`, plus
  * `404.html`; `emitStaticAssets` adds `sitemap.xml`, `robots.txt`, `rss.xml`,
- * and the OG images. Its only code is the `/api/*` forward to `Api`.
+ * and the OG images. Its code forwards `/api/*` to `Api` and renders the
+ * music islands of `/` and `/music` with current data (`app/edge.ts`).
  *
  * `Api` (`worker/worker.ts`) holds `GH_TOKEN` / `LASTFM_API_KEY` as secrets and
  * answers the GitHub and Last.fm reads from the `Cache` KV namespace. A visit
@@ -31,7 +32,8 @@ class Website extends Cloudflare.Website.StaticSite<Website>()(
       outdir: "dist",
       main: "app/worker.ts",
       assets: {
-        runWorkerFirst: ["/api/*"],
+        // `/` and `/music` hold the music islands, which the Worker renders with current data.
+        runWorkerFirst: ["/api/*", "/", "/music"],
         notFoundHandling: "404-page",
       },
       env: { API: api },

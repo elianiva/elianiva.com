@@ -28,7 +28,12 @@ const asRoot = (el: HTMLElement) => {
   const move = (path: string) =>
     path === from || path.startsWith(`${from}/`) ? to + path.slice(from.length) : undefined;
 
-  const state: Record<string, unknown> = { "~query": {}, "~static": true };
+  // The query results the edge rendered with (`app/edge.ts`). A page the edge rendered is not static,
+  // so the cache takes them as fresh instead of fetching them again.
+  const state: Record<string, unknown> = {
+    "~query": page["~query"] ?? {},
+    "~static": page["~static"] === true,
+  };
   state["~key"] = segment.slice(segment.indexOf("[") + 1, -1);
   for (const [path, value] of Object.entries(page)) {
     if (path.startsWith("/") && move(path) !== undefined) state[move(path)!] = value;
