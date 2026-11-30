@@ -14,6 +14,8 @@ type Ctx = { waitUntil: (promise: Promise<unknown>) => void };
 
 /** Matches the Api Worker's 2-minute freshness for recent tracks, at half of it. */
 const FRESH_SECONDS = 60;
+// `s-maxage` is what the edge cache keeps a page for; browsers revalidate every time.
+const CACHE_CONTROL = `public, max-age=0, s-maxage=${FRESH_SECONDS}`;
 
 export default {
   async fetch(
@@ -29,7 +31,12 @@ export default {
     const key = new Request(`${url.origin}${url.pathname}`);
     const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
     const hit = await cache?.match(key);
-    if (hit) return hit;
+    if (hit) {
+      // The cache applies the zone's Browser Cache TTL (4 hours) to `max-age`; keep browsers revalidating.
+      const response = new Response(hit.body, hit);
+      response.headers.set("cache-control", CACHE_CONTROL);
+      return response;
+    }
 
     const asset = await env.ASSETS.fetch(request);
     if (asset.status !== 200) return asset;
@@ -39,8 +46,7 @@ export default {
       // The body changed, so the asset's validators no longer describe it.
       headers.delete("etag");
       headers.delete("content-length");
-      // `s-maxage` is what the edge cache keeps it for; browsers revalidate every time.
-      headers.set("cache-control", `public, max-age=0, s-maxage=${FRESH_SECONDS}`);
+      headers.set("cache-control", CACHE_CONTROL);
       const response = new Response(html, { status: 200, headers });
       if (cache) ctx.waitUntil(cache.put(key, response.clone()));
       return response;
