@@ -5,7 +5,9 @@ import { Layer } from "effect";
 import { serverLayer } from "./queries/server";
 import { layerHttp } from "./island/server";
 
-export default layerHttp({ budget: "300 millis", document }).pipe(Layer.provide(serverLayer));
+// The render waits this long for queries. GitHub's contribution calendar takes about
+// 400-750 ms, so a shorter budget bakes the "did not load" fallback into the page.
+export default layerHttp({ budget: "10 seconds", document }).pipe(Layer.provide(serverLayer));
 
 /** Pages with a fixed URL. `scripts/static-assets.ts` reads this list for the sitemap. */
 export const pages = ["/", "/posts", "/work", "/uses", "/neighbours", "/music", "/projects"];
