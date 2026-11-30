@@ -3,28 +3,36 @@ import { Html, HtmlServer } from "@effect/ui/html";
 import { Effect, Layer, Schema } from "effect";
 import { wrap } from "./island/define";
 import { JsonApi, JsonApiError } from "./queries/JsonApi";
-import { ListeningCell } from "./ui/listening-cell";
-import { MusicBody, ScrobbleCount } from "./ui/music-body";
 
 /**
  * The prerendered pages ship the music islands with data from the last deploy.
  * The site Worker renders those islands again on each request with the current
  * data, and writes the query results into the page's state, so the browser
  * shows real data in the HTML and does not fetch it again when it hydrates.
- *
- * The roots are built here from the components, not from `app/islands/*.ts`:
- * those import their components lazily, and a module both imported and
- * lazily imported is bundled behind init wrappers whose order broke the
- * Worker at startup. Keep this file's imports static.
  */
-const noProps = Schema.Struct({});
-const LIVE: Record<string, { root: unknown; decodeProps: (json: unknown) => unknown }> =
-  Object.fromEntries(
-    Object.entries({ ListeningCell, MusicBody, ScrobbleCount }).map(([name, component]) => [
-      name,
-      { root: wrap(component, noProps), decodeProps: Schema.decodeUnknownSync(noProps) },
-    ]),
-  );
+type Live = { root: unknown; decodeProps: (json: unknown) => unknown };
+
+/**
+ * The live islands' roots, built on the first request rather than at startup.
+ * `@effect/ui` declares no side effects, so a bundle may run a component's
+ * module before `Query` registers itself, and a component with queries then
+ * throws while the Worker starts. By the first request every module has run.
+ * The roots are built from the components, not from `app/islands/*.ts`, which
+ * import their components lazily.
+ */
+let live: Promise<Record<string, Live>> | undefined;
+const liveIslands = () =>
+  (live ??= Promise.all([import("./ui/listening-cell"), import("./ui/music-body")]).then(
+    ([{ ListeningCell }, { MusicBody, ScrobbleCount }]) => {
+      const noProps = Schema.Struct({});
+      return Object.fromEntries(
+        Object.entries({ ListeningCell, MusicBody, ScrobbleCount }).map(([name, component]) => [
+          name,
+          { root: wrap(component, noProps), decodeProps: Schema.decodeUnknownSync(noProps) },
+        ]),
+      );
+    },
+  ));
 
 /** The pages that hold a live island. */
 export const livePages = new Set(["/", "/music"]);
@@ -101,6 +109,7 @@ export const renderLiveIslands = (html: string, api: JsonApi["Service"]): Promis
       if (!stateMatch) return html;
       const state = JSON.parse(stateMatch[2]!) as Record<string, any>;
 
+      const LIVE = yield* Effect.promise(liveIslands);
       const found: Found[] = [];
       let signature = "";
       for (const match of html.matchAll(ISLAND)) {
