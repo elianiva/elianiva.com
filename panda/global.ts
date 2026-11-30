@@ -38,8 +38,6 @@ export const globalCss = {
   "*": {
     borderColor: "var(--border)",
     outlineColor: "color-mix(in oklab, var(--ring) 50%, transparent)",
-    transitionTimingFunction: "var(--ease-out-strong)",
-    transitionDuration: "200ms",
   },
   html: {
     scrollbarGutter: "stable",
