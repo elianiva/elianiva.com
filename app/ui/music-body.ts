@@ -142,7 +142,11 @@ const TopLists = (
             PERIODS.map((p) =>
               h.button
                 .key(p)
-                .attrs({ type: "button", role: "radio", "aria-checked": String(period === p) })
+                .attrs({
+                  type: "button",
+                  role: "radio",
+                  "aria-checked": period === p ? "true" : "false",
+                })
                 .class(css(periodButton(period === p)))
                 .on("click", MusicBodyMessage.PickedPeriod({ period: p }))
                 .children(p),

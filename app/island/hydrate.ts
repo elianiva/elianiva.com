@@ -1,4 +1,4 @@
-import type { Renderer } from "@effect/ui";
+import type { Component, Renderer } from "@effect/ui";
 import { HtmlHydrate } from "@effect/ui/html";
 import { Effect, Layer } from "effect";
 import { isDefinition } from "./define";
@@ -76,7 +76,12 @@ export const hydrateIsland = (el: HTMLElement) =>
         Layer.empty,
       );
       return yield* Effect.gen(function* () {
-        const handle = yield* HtmlHydrate.hydrateEffect(root, props, el, asRoot(el));
+        const handle = yield* HtmlHydrate.hydrateEffect(
+          root,
+          props as Component.PropsInput<any>,
+          el,
+          asRoot(el),
+        );
         yield* handle.adopted;
         return yield* Effect.never;
       }).pipe(Effect.provide(layer));
