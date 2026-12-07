@@ -14,6 +14,6 @@ export const education: Education[] = [
     location: "Malang",
     degree: "Bachelor of Applied Science, Informatics Engineering",
     period: ["2022-08", "2026-08"],
-    details: ["Cumulative GPA: 3.86/4.0"],
+    details: ["Cumulative GPA: 3.84/4.0"],
   },
 ];
