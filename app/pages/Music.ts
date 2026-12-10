@@ -4,7 +4,7 @@ import { ogPageImageUrl, seoHead } from "../lib/seo";
 import { MusicBody } from "../islands/MusicBody";
 import { ScrobbleCount } from "../islands/ScrobbleCount";
 import { Box } from "../ui/box";
-import { LASTFM_PROFILE_URL, ext, textLink } from "../ui/music-body";
+import { KIKU_URL, ext, textLink } from "../ui/music-body";
 import { PageHead } from "../ui/pagehead";
 
 export const Music = Html.component({
@@ -18,7 +18,7 @@ export const Music = Html.component({
   head: () => [
     ...seoHead({
       title: "Music",
-      description: "Recently played tracks via Last.fm",
+      description: "Recently played tracks via Kiku",
       ogImage: ogPageImageUrl("music"),
       path: "/music",
     }),
@@ -31,9 +31,9 @@ export const Music = Html.component({
         kicker: [
           "These are just vibes, pure vibes. Scrobbled using ",
           h.a
-            .attrs({ href: LASTFM_PROFILE_URL, ...ext })
+            .attrs({ href: KIKU_URL, ...ext })
             .class(textLink)
-            .children("last.fm"),
+            .children("kiku"),
           ".",
         ],
         aside: [ScrobbleCount(h)],

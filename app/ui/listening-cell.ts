@@ -3,7 +3,7 @@ import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { css } from "../../styled-system/css";
-import type { LastFmTrack } from "../features/music/types";
+import type { Scrobble } from "../features/music/types";
 import { GetRecentTracks } from "../queries/GetRecentTracks";
 import { timeAgo } from "./based-row";
 import type { Style } from "./box";
@@ -12,11 +12,7 @@ import { GCell, LabelLink, trunc } from "./gcell";
 const LISTENING: Style = { xl: { gridColumn: "6", gridRow: "1 / 3" } };
 
 /** The cell before a cover is in: a dashed disc, and the track when there is one without art. */
-export const ListeningEmpty = <M>(
-  h: Html.H<M>,
-  track: LastFmTrack | undefined,
-  answered: boolean,
-) =>
+export const ListeningEmpty = <M>(h: Html.H<M>, track: Scrobble | undefined, answered: boolean) =>
   GCell(h, {
     linked: true,
     tone: "pink",
@@ -52,14 +48,14 @@ export const ListeningEmpty = <M>(
               h.span.class(css(trunc)).children(track.artist),
             )
         : answered
-          ? h.p.class(css({ fz: "sm", color: "pink.950/65" })).children("last.fm did not answer.")
+          ? h.p.class(css({ fz: "sm", color: "pink.950/65" })).children("Kiku did not answer.")
           : null,
     ],
   });
 
 const ListeningMessage = Schema.Never;
 
-/** The last five scrobbles. Last.fm is read in the browser, so the prerender shows the empty disc. */
+/** The last five scrobbles. Kiku is read in the browser, so the prerender shows the empty disc. */
 export const ListeningCellNoDeps = Html.component({
   name: "ListeningCell",
   props: Schema.Struct({}),
@@ -87,8 +83,8 @@ export const ListeningCellNoDeps = Html.component({
         "& > :first-child": { position: "relative", zIndex: "10" },
         xlDown: { "& h2": { color: "rgb(255 255 255 / 0.8)" } },
       }),
-      // The cover keeps its own square: last.fm art is only 300px, so it never
-      // stretches. On wide screens it sits in a jewel case with the disc
+      // The cover keeps its own square and crops wide video thumbnails to it.
+      // On wide screens it sits in a jewel case with the disc
       // peeking out behind it, spinning while the track plays.
       children: [
         h.div
@@ -244,7 +240,7 @@ export const ListeningCellNoDeps = Html.component({
               .children(
                 earlier.map((play, i) =>
                   h.li
-                    .key(`${play.url}-${play.ts ?? i}`)
+                    .key(`${play.ts ?? i}`)
                     .class(
                       css({
                         display: "flex",

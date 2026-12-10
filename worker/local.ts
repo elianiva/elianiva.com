@@ -11,7 +11,6 @@ const { handler } = HttpRouter.toWebHandler(
   apiRoutes(
     Effect.sync(() => ({
       githubToken: process.env.GH_TOKEN ?? "",
-      lastfmKey: process.env.LASTFM_API_KEY ?? "",
     })),
   ),
 );

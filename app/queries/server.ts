@@ -4,7 +4,7 @@ import { JsonApi, JsonApiError } from "./JsonApi";
 /**
  * `JsonApi` for the build's prerender: `/api/*` is answered by the Api
  * Worker's own routes, in this process (`worker/local.ts`), with `GH_TOKEN`
- * and `LASTFM_API_KEY` from `process.env`. A missing token gives the same
+ * from `process.env`. A missing token gives the same
  * empty data the deployed Worker gives. Import this from `entry.server.ts`
  * only: it is the one place the Worker's code is reachable.
  */

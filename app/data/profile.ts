@@ -25,7 +25,6 @@ export const profile = {
     threads: "https://www.threads.net/@not.elianiva",
     reddit: "https://www.reddit.com/user/elianiva",
     devto: "https://dev.to/elianiva",
-    lastfm: "https://www.last.fm/user/elianiva",
     npm: "https://www.npmjs.com/~elianiva",
   },
 } as const;

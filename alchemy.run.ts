@@ -12,8 +12,8 @@ import Api from "./worker/worker";
  * and the OG images. Its code forwards `/api/*` to `Api` and renders the
  * music islands of `/` and `/music` with current data (`app/edge.ts`).
  *
- * `Api` (`worker/worker.ts`) holds `GH_TOKEN` / `LASTFM_API_KEY` as secrets and
- * answers the GitHub and Last.fm reads from the `Cache` KV namespace. A visit
+ * `Api` (`worker/worker.ts`) holds `GH_TOKEN` as a secret and
+ * answers the GitHub and Kiku reads from the `Cache` KV namespace. A visit
  * reads the last good copy immediately and revalidates stale entries in the
  * background, so an upstream outage never blocks the page.
  *

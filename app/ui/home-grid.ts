@@ -1188,7 +1188,7 @@ const NeighboursCell = <M>(h: Html.H<M>) => {
 /**
  * The home page: the whole site as one bento box. Each compartment summarises
  * a page and opens it. `Status`, the last plays and the push tag read the
- * browser's clock and last.fm or GitHub, so the prerender draws them without
+ * browser's clock and Kiku or GitHub, so the prerender draws them without
  * (`fallback`), and the browser fills them in.
  */
 export const HomeGrid = <M>(

@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { emptyMusic, MusicData } from "../features/music/types";
 import { JsonApi, readOr } from "./JsonApi";
 
-/** The latest scrobbles. Empty when last.fm did not answer. */
+/** The latest scrobbles. Empty when Kiku did not answer. */
 export class GetRecentTracks extends Query.Service<GetRecentTracks>()("music/GetRecentTracks", {
   success: MusicData,
   staleTime: "2 minutes",

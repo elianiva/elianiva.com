@@ -12,7 +12,6 @@ export default {
   threads: profile.urls.threads,
   reddit: profile.urls.reddit,
   devto: profile.urls.devto,
-  lastfm: profile.urls.lastfm,
   npm: profile.urls.npm,
   cv: "/assets/cv_dicha.pdf",
   email: profile.email,

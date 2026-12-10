@@ -19,6 +19,5 @@ describe("query wiring", () => {
     expect(runSource).toMatch(/env:\s*\{\s*API:/);
     const worker = await readFile("worker/worker.ts", "utf8");
     expect(worker).toContain('Config.Redacted("GH_TOKEN")');
-    expect(worker).toContain('Config.Redacted("LASTFM_API_KEY")');
   });
 });

@@ -3,12 +3,11 @@ import { FetchHttpClient, HttpRouter, HttpServerResponse } from "effect/http";
 import type { KVNamespace } from "@cloudflare/workers-types";
 import { KvCache, type CacheScheduler } from "./cache";
 import { GitHubService } from "./github.service";
-import { LastFM } from "./lastfm.service";
+import { Kiku } from "./kiku.service";
 
 /** What one request needs to answer: secrets, the KV cache, and background work. */
 export type ApiRuntime = {
   readonly githubToken: string;
-  readonly lastfmKey: string;
   readonly kv?: KVNamespace | undefined;
   readonly schedule?: CacheScheduler | undefined;
 };
@@ -18,10 +17,7 @@ export type ApiRuntime = {
  * and a missing `kv` runs without a cache (plain `vite dev`).
  */
 const servicesFor = (runtime: ApiRuntime) =>
-  Layer.mergeAll(
-    GitHubService.layerFromToken(runtime.githubToken),
-    LastFM.layerFromToken(runtime.lastfmKey),
-  ).pipe(
+  Layer.mergeAll(GitHubService.layerFromToken(runtime.githubToken), Kiku.layer).pipe(
     Layer.provide(
       Layer.merge(FetchHttpClient.layer, KvCache.layerFrom(runtime.kv, runtime.schedule)),
     ),
@@ -36,10 +32,7 @@ const servicesFor = (runtime: ApiRuntime) =>
  * context, which is why it is an Effect and not a value.
  */
 export const apiRoutes = <R>(runtime: Effect.Effect<ApiRuntime, never, R>) => {
-  const get = (
-    path: `/api/${string}`,
-    read: Effect.Effect<unknown, never, GitHubService | LastFM>,
-  ) =>
+  const get = (path: `/api/${string}`, read: Effect.Effect<unknown, never, GitHubService | Kiku>) =>
     HttpRouter.add(
       "GET",
       path,
@@ -54,9 +47,9 @@ export const apiRoutes = <R>(runtime: Effect.Effect<ApiRuntime, never, R>) => {
     Effect.gen(function* () {
       return yield* read(yield* GitHubService);
     });
-  const lastfm = <A>(read: (s: LastFM["Service"]) => Effect.Effect<A>) =>
+  const kiku = <A>(read: (s: Kiku["Service"]) => Effect.Effect<A>) =>
     Effect.gen(function* () {
-      return yield* read(yield* LastFM);
+      return yield* read(yield* Kiku);
     });
 
   return Layer.mergeAll(
@@ -74,11 +67,11 @@ export const apiRoutes = <R>(runtime: Effect.Effect<ApiRuntime, never, R>) => {
     ),
     get(
       "/api/music/recent",
-      lastfm((s) => s.getRecentTracks()),
+      kiku((s) => s.getRecentTracks()),
     ),
     get(
       "/api/music/top",
-      lastfm((s) => s.getTopListsData()),
+      kiku((s) => s.getTopListsData()),
     ),
   );
 };

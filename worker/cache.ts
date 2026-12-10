@@ -32,8 +32,6 @@ export class KvCache extends Context.Service<
   static layerFrom(ns: KVNamespace | undefined, schedule?: CacheScheduler) {
     const kvKey = (key: string) => `cache:${key}`;
     const warn = (message: string) => Effect.sync(() => console.warn(`[KvCache] ${message}`));
-    // Outbound URLs can carry credentials, and these warnings are persisted.
-    const redact = (text: string) => text.replace(/([?&]api_key=)[^&\s]+/gi, "$1[redacted]");
 
     return Layer.succeed(KvCache, {
       getOrElse: Effect.fn("KvCache.getOrElse")(function* <A, E, R>(options: {
@@ -112,7 +110,7 @@ export class KvCache extends Context.Service<
             const result = yield* runLoad();
             if (result.tag === "err") {
               yield* warn(
-                `${key}: background refresh failed, keeping stale cache — ${redact(String(result.error))}`,
+                `${key}: background refresh failed, keeping stale cache — ${String(result.error)}`,
               );
               return;
             }
@@ -126,7 +124,7 @@ export class KvCache extends Context.Service<
         const result: LoadResult = yield* runLoad();
         if (result.tag === "err") {
           yield* warn(
-            `${key}: load failed, using ${stale ? "stale cache" : "fallback"} — ${redact(String(result.error))}`,
+            `${key}: load failed, using ${stale ? "stale cache" : "fallback"} — ${String(result.error)}`,
           );
           return stale ? stale.value : fallback;
         }

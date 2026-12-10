@@ -3,19 +3,22 @@ import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { css } from "../../styled-system/css";
-import type { LastFmTrack, TopListsData } from "../features/music/types";
+import type { Scrobble, TopListsData } from "../features/music/types";
 import { fmtRel } from "../lib/fmt";
 import { GetRecentTracks } from "../queries/GetRecentTracks";
 import { GetTopLists } from "../queries/GetTopLists";
 import { Cell, label, type Style, type Tone } from "./box";
 import { Fill } from "./pagehead";
 
-export const LASTFM_PROFILE_URL = "https://www.last.fm/user/elianiva";
+export const KIKU_URL = "https://github.com/elianiva/kiku";
 const PERIODS = ["last year", "overall"] as const;
 const PeriodSchema = Schema.Literals(PERIODS);
 
 const fmtPlays = (n: number): string => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
 export const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
+/** Kiku has pages only for some albums, so the rest render as plain text. */
+const linkOr = <M>(h: Html.H<M>, url: string | null) =>
+  url ? h.a.attrs({ href: url, ...ext }) : h.div;
 const truncate: Style = {
   display: "block",
   overflow: "hidden",
@@ -30,7 +33,7 @@ export const textLink = css({
   _hover: { textDecorationColor: "pink.500" },
 });
 
-type TopItem = { name: string; playcount: number; url: string };
+type TopItem = { name: string; playcount: number; url: string | null };
 
 const TopCell = <M>(
   h: Html.H<M>,
@@ -48,8 +51,7 @@ const TopCell = <M>(
             .key(`${item.name}-${i}`)
             .class(css({ minWidth: "0" }))
             .children(
-              h.a
-                .attrs({ href: item.url, ...ext })
+              linkOr(h, item.url)
                 .class(
                   css({
                     display: "flex",
@@ -195,14 +197,13 @@ const TopLists = (
 };
 
 /** One scrobble as a square sleeve: the cover fills the cell, the title sits on it. */
-const Sleeve = <M>(h: Html.H<M>, track: LastFmTrack, big: boolean) =>
+const Sleeve = <M>(h: Html.H<M>, track: Scrobble, big: boolean) =>
   Cell(h, {
     span: big ? "s2" : "1",
     tone: "ink",
     style: css.raw({ overflow: "hidden", p: "0", md: { p: "0" } }),
     children: [
-      h.a
-        .attrs({ href: track.url, ...ext })
+      linkOr(h, track.url)
         .class(
           css({
             position: "absolute",
@@ -288,7 +289,7 @@ const Sleeve = <M>(h: Html.H<M>, track: LastFmTrack, big: boolean) =>
     ],
   });
 
-const Recent = <M>(h: Html.H<M>, tracks: ReadonlyArray<LastFmTrack>) => {
+const Recent = <M>(h: Html.H<M>, tracks: ReadonlyArray<Scrobble>) => {
   const [lead, ...rest] = tracks;
   if (!lead) {
     return [
@@ -297,14 +298,7 @@ const Recent = <M>(h: Html.H<M>, tracks: ReadonlyArray<LastFmTrack>) => {
         tone: "hatch",
         style: css.raw({ alignItems: "center", justifyContent: "center", textAlign: "center" }),
         children: [
-          h.p.class(css({ fz: "sm", color: "pink.950/70" })).children(
-            "last.fm did not answer. The full history is on ",
-            h.a
-              .attrs({ href: LASTFM_PROFILE_URL, ...ext })
-              .class(textLink)
-              .children("my profile"),
-            ".",
-          ),
+          h.p.class(css({ fz: "sm", color: "pink.950/70" })).children("Kiku did not answer."),
         ],
       }).key("empty"),
     ];
@@ -314,7 +308,7 @@ const Recent = <M>(h: Html.H<M>, tracks: ReadonlyArray<LastFmTrack>) => {
   const bare = rest.filter((t) => !t.art);
   return [
     Sleeve(h, lead, true).key("lead"),
-    ...covered.map((t, i) => Sleeve(h, t, false).key(`${t.url}-${t.ts ?? i}`)),
+    ...covered.map((t, i) => Sleeve(h, t, false).key(`${t.ts ?? i}`)),
     // The big sleeve takes 2 columns over 2 rows: 4 cells of area.
     ...Fill(h, 4 + covered.length),
     bare.length > 0
@@ -325,11 +319,10 @@ const Recent = <M>(h: Html.H<M>, tracks: ReadonlyArray<LastFmTrack>) => {
             h.ul.class(css({ columns: "1", columnGap: "8", md: { columns: "3" } })).children(
               bare.map((t, i) =>
                 h.li
-                  .key(`${t.url}-${t.ts ?? i}`)
+                  .key(`${t.ts ?? i}`)
                   .class(css({ breakInside: "avoid", py: "1" }))
                   .children(
-                    h.a
-                      .attrs({ href: t.url, ...ext })
+                    linkOr(h, t.url)
                       .class(
                         css(truncate, {
                           fz: "sm",
@@ -359,8 +352,7 @@ export const Loading = <M>(h: Html.H<M>) =>
   });
 
 /**
- * The charts and the sleeves. Last.fm needs a key the prerender doesn't have,
- * so this is left to the browser, which shows `Loading` until it answers.
+ * The charts and the sleeves. Until Kiku answers, they show `Loading`.
  */
 export const MusicBodyNoDeps = Html.component({
   name: "MusicBody",
@@ -376,7 +368,7 @@ export const MusicBodyNoDeps = Html.component({
   update: (_$, { period }) => ({ period }),
   view: (h, { period }) => {
     const { top, recent } = h.queries;
-    // No scrobbles means last.fm did not answer; the panel below says so.
+    // No scrobbles means Kiku did not answer; the panel below says so.
     const lists =
       AsyncResult.isSuccess(top) && top.value.stats.totalTracks
         ? TopLists(h, top.value, period)

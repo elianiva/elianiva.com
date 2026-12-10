@@ -1,13 +1,11 @@
 services:
   web:
     # Vite dev server (server.port: 3000 in vite.config.ts) with hot reload.
-    # GH_TOKEN / LASTFM_API_KEY are read per request by the local API behind
-    # /api/*.
-    # Export real values for live GitHub/music data; without them the
-    # GitHub/music sections degrade to empty data via their service fallbacks.
+    # GH_TOKEN is read per request by the local API behind /api/*.
+    # Export a real value for live GitHub data; without it the GitHub
+    # sections degrade to empty data via their service fallback.
     command: >-
-      GH_TOKEN="${GH_TOKEN:-}" LASTFM_API_KEY="${LASTFM_API_KEY:-}"
-      pnpm dev
+      GH_TOKEN="${GH_TOKEN:-}" pnpm dev
     port: 3000
     health: /
     portal:
