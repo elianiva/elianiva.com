@@ -11,11 +11,6 @@ stack:
   - ["Effect", "https://effect.website"]
   - ["Tailwind", "https://tailwindcss.com"]
   - ["TypeScript", "https://typescriptlang.org"]
-cv:
-  period: ["2026-06", null]
-  details:
-    - Built a shadcn-compatible registry for Foldkit, a non-React TEA framework, registered as a shadcn CLI namespace
-    - Shipped 74 components, blocks, and utilities on @foldkit/ui primitives, with a published parity audit against shadcn/ui
 ---
 
 ## Background

@@ -6,7 +6,15 @@ source: https://github.com/elianiva/jisho-lens
 type: personal
 featured: false
 stack:
-  - ["Flutter", "https://flutter.dev"]
+  - ["Kotlin", "https://kotlinlang.org"]
+  - ["Jetpack Compose", "https://developer.android.com/compose"]
+  - ["ONNX Runtime", "https://onnxruntime.ai"]
+  - ["SQLite", "https://sqlite.org"]
+cv:
+  period: ["2026-11", null]
+  details:
+    - Rewrote a Yomitan-style Japanese dictionary app for Android natively, with a screen lens that reads text in any app through the Assist API
+    - Ran PP-OCRv5 on-device on ONNX Runtime, 2.5x faster after rework, with Kuromoji segmentation, deinflection, and Yomitan dictionary import
 ---
 
 ## Background

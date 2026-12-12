@@ -80,7 +80,7 @@
 
 #for (i, entry) in cv.projects.enumerate() [
   #if i > 0 [#parbreak()]
-  #project(name: entry.name, url: entry.url, dates: period(entry))
+  #project(name: entry.name, url: entry.url)
   #for detail in entry.details [
     - #detail
   ]

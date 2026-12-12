@@ -11,6 +11,12 @@ stack:
   - ["Panda CSS", "https://panda-css.com"]
   - ["Cloudflare Workers", "https://www.cloudflare.com/workers/"]
   - ["Alchemy", "https://alchemy.run"]
+cv:
+  pinned: true
+  period: ["2026-10", null]
+  details:
+    - Built an incremental systems design game where players scale a startup from one server to IPO by fixing bottlenecks in a flow-network simulation
+    - Modelled real behaviour across 10 runtimes, such as PHP-FPM workers, Node.js event-loop stalls, and JVM warm-up
 ---
 
 ## Background

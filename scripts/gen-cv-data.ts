@@ -91,15 +91,16 @@ function cvProjects() {
           details: strings(cv.details, `${name} cv.details`),
           stack: stackNames(front.stack, `${name} stack`),
           sortKey: period[1] ?? period[0],
+          pinned: cv.pinned === true,
         },
       ];
     });
 
-  // Most recent first, by when the project ended. A current project sorts on
-  // its start, which is the closest date it has.
+  // Pinned projects lead. Then most recent first, by when the project ended. A
+  // current project sorts on its start, which is the closest date it has.
   return entries
-    .sort((a, b) => b.sortKey.localeCompare(a.sortKey))
-    .map(({ sortKey: _sortKey, ...entry }) => entry);
+    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.sortKey.localeCompare(a.sortKey))
+    .map(({ sortKey: _sortKey, pinned: _pinned, ...entry }) => entry);
 }
 
 function frontmatter(file: string): Record<string, unknown> {

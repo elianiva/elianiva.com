@@ -70,7 +70,8 @@ cv:
 ```
 
 CV roles keep the order they have in `work`. CV projects sort by when they
-ended, most recent first. The site prints every role and every project either
+ended, most recent first; the CV does not print project dates. Add `pinned: true` to a `cv` block to print that
+project before the others. The site prints every role and every project either
 way.
 
 ### Fields worth knowing
