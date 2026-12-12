@@ -315,6 +315,7 @@ export const NavigationStrip = <M>(h: Html.H<M>, options: { path: string; static
             ? h.ul.attr("aria-label", "Main").attr("data-center-current", "")
             : h.ul.attr("aria-label", "Main").onMount(CenterCurrent({ path }))
           )
+            .attr("data-fx", "tickets")
             .class(
               css({
                 containerType: "inline-size",

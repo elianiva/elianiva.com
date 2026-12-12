@@ -1,4 +1,5 @@
 import { listenForCopies } from "./ui/code-copy";
+import { runEntrance } from "./lib/entrance";
 import { runStatic } from "./static";
 
 /**
@@ -8,6 +9,7 @@ import { runStatic } from "./static";
  */
 listenForCopies();
 runStatic();
+runEntrance();
 if (document.querySelector("[data-island]")) void import("./island/client");
 
 // Pages are separate documents, so the next one is warmed when the visitor is heading for its link:

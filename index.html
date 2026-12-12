@@ -12,6 +12,11 @@
       crossorigin
     />
     <link rel="stylesheet" href="/app/styles.css" />
+    <!-- The home page's opening (app/lib/entrance.ts): hide the page before it paints. -->
+    <script>
+      if (location.pathname === "/" && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        document.documentElement.dataset.fx = "intro";
+    </script>
   </head>
   <body>
     <div id="app"><!--app-html--></div>

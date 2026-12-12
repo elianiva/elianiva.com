@@ -6,5 +6,5 @@ export const LastPushTag = Island.define({
   component: () => import("../ui/based-row").then((m) => m.LastPushTag),
   props: Schema.Struct({}),
   layers: [sharedApi],
-  fallback: (h) => h.span,
+  fallback: (h) => h.span.attr("data-pending", ""),
 });

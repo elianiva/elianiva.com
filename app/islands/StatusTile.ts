@@ -8,5 +8,5 @@ export const StatusTile = Island.define({
   component: () => import("../ui/based-row").then((m) => m.StatusTile),
   props: Schema.Struct({ board: StatusBoardData }),
   layers: [sharedApi],
-  fallback: (h, { board }) => StatusBoard(h, { activity: null, now: null, board }),
+  fallback: (h, { board }) => StatusBoard(h, { activity: null, now: null, board, pending: true }),
 });

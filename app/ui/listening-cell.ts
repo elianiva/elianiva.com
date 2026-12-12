@@ -11,7 +11,10 @@ import { GCell, LabelLink, trunc } from "./gcell";
 
 const LISTENING: Style = { xl: { gridColumn: "6", gridRow: "1 / 3" } };
 
-/** The cell before a cover is in: a dashed disc, and the track when there is one without art. */
+/**
+ * The cell before a cover is in: a dashed disc, and the track when there is one without art.
+ * `data-pending` marks it while Kiku has not answered; the home page's opening waits on it.
+ */
 export const ListeningEmpty = <M>(h: Html.H<M>, track: Scrobble | undefined, answered: boolean) =>
   GCell(h, {
     linked: true,
@@ -51,7 +54,7 @@ export const ListeningEmpty = <M>(h: Html.H<M>, track: Scrobble | undefined, ans
           ? h.p.class(css({ fz: "sm", color: "pink.950/65" })).children("Kiku did not answer.")
           : null,
     ],
-  });
+  }).attr("data-pending", answered ? undefined : "");
 
 const ListeningMessage = Schema.Never;
 

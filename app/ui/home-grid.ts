@@ -185,9 +185,15 @@ const IntroCell = <M>(h: Html.H<M>) => {
               gap: "3",
             }),
           )
-          .children(h.p.class(css(label)).children("Frontend-leaning product engineer")),
+          .children(
+            h.p
+              .attr("data-fx", "type")
+              .class(css(label))
+              .children("Frontend-leaning product engineer"),
+          ),
         h.h1
           .id("hero-heading")
+          .attr("data-scramble", "")
           .class(
             css({
               fontFamily: "display",
@@ -217,8 +223,10 @@ const IntroCell = <M>(h: Html.H<M>) => {
               textWrap: "pretty",
             }),
           )
+          .attr("data-fx", "rise")
           .children("I care about making fast software that’s ", DelightfulWord(h, 0), " to use."),
         h.div
+          .attr("data-fx", "lines")
           .class(
             css({
               mt: "auto",
@@ -266,6 +274,7 @@ const IntroCell = <M>(h: Html.H<M>) => {
       ),
       h.nav
         .attr("aria-label", "Contact and profiles")
+        .attr("data-fx", "deal")
         .class(
           css({
             display: "grid",
@@ -359,6 +368,7 @@ const GitCell = <M>(h: Html.H<M>, data: ContributionsResponse | null) => {
                     fontVariantNumeric: "tabular-nums",
                   }),
                 )
+                .attr("data-count", "")
                 .children(data.totalContributions.toLocaleString("en-US")),
               h.span
                 .class(css({ fz: "sm", color: "pink.950/65" }))
@@ -384,6 +394,7 @@ const GitCell = <M>(h: Html.H<M>, data: ContributionsResponse | null) => {
       // Takes the rest of the cell and runs to its sides and bottom.
       h.div
         .attr("aria-hidden", "true")
+        .attr("data-fx", "bars")
         .class(
           css({
             mx: "-4",
@@ -437,6 +448,7 @@ const WritingCell = <M>(h: Html.H<M>) =>
     label: LabelLink(h, "/posts", "Writing"),
     children: [
       h.ul
+        .attr("data-fx", "slide")
         .class(
           css({ display: "flex", flex: "1", flexDirection: "column", justifyContent: "flex-end" }),
         )
@@ -620,11 +632,14 @@ const ExperienceCell = <M>(h: Html.H<M>) => {
                     .class(css({ position: "relative", height: "3" }))
                     .style(axis)
                     .children(
-                      h.span.class(role.period[1] ? BAR_DONE : BAR_LIVE).style({
-                        left: `${at(start)}%`,
-                        width: `${Math.max(at(end) - at(start), 1.5) + (role.period[1] ? 0 : 2)}%`,
-                        ...stagger(i, 40),
-                      }),
+                      h.span
+                        .attr("data-bar", "")
+                        .class(role.period[1] ? BAR_DONE : BAR_LIVE)
+                        .style({
+                          left: `${at(start)}%`,
+                          width: `${Math.max(at(end) - at(start), 1.5) + (role.period[1] ? 0 : 2)}%`,
+                          ...stagger(i, 40),
+                        }),
                     ),
                 );
             }),
@@ -686,7 +701,7 @@ const ProjectCells = <M>(h: Html.H<M>) => {
               p: "5%",
               boxShadow: "0 4px 0 rgba(190,24,93,0.13)",
             }),
-          }),
+          }).attr("data-fx", "stamp"),
           h.div.class(css({ mt: "auto", minWidth: "0" })).children(
             h.p
               .class(
@@ -738,6 +753,7 @@ const ProjectCells = <M>(h: Html.H<M>) => {
               fontVariantNumeric: "tabular-nums",
             }),
           )
+          .attr("data-count", "")
           .children(String(total)),
         h.p.class(css({ fz: "sm", opacity: "0.85" })).children("things I've built, newest first"),
       ],
@@ -760,6 +776,7 @@ const OpenSourceCell = <M>(h: Html.H<M>) =>
     label: LabelLink(h, "/work#open-source", "Open source"),
     children: [
       h.ol
+        .attr("data-fx", "branch")
         .class(
           css({
             position: "relative",
@@ -932,6 +949,7 @@ const UsesCell = <M>(h: Html.H<M>) => {
     label: LabelLink(h, "/uses", "Uses"),
     children: [
       h.div
+        .attr("data-fx", "print")
         .class(
           css({
             mx: "-4",
@@ -1092,6 +1110,7 @@ const NeighboursCell = <M>(h: Html.H<M>) => {
             )
             .children(
               h.div
+                .attr("data-fx", "sky")
                 .class(
                   css({ position: "relative", height: "full", maxWidth: "full", aspectRatio: "1" }),
                 )
@@ -1202,7 +1221,9 @@ export const HomeGrid = <M>(
     UsesCell(h),
     // On four columns, git, writing, and neighbours share one row at 3:3:1.
     // On two and six columns the wrapper drops out and they sit in the grid.
+    // `data-cells`: its children are the cells, for the opening in `app/lib/entrance.ts`.
     h.div
+      .attr("data-cells", "")
       .class(
         css({
           display: "contents",

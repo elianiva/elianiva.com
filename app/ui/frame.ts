@@ -11,11 +11,19 @@ export const Frame = <M>(h: Html.H<M>) => {
     zIndex: "50",
   });
   return [
-    h.div.class(css(edge, { top: "0", left: "0", right: "0", height: "2" })),
-    h.div.class(css(edge, { top: "0", bottom: "0", right: "0", width: "2" })),
-    h.div.class(css(edge, { bottom: "0", left: "0", right: "0", height: "2" })),
-    h.div.class(css(edge, { top: "0", left: "0", bottom: "0", width: "2" })),
-    h.div.class(
+    h.div
+      .attr("data-frame", "top")
+      .class(css(edge, { top: "0", left: "0", right: "0", height: "2" })),
+    h.div
+      .attr("data-frame", "right")
+      .class(css(edge, { top: "0", bottom: "0", right: "0", width: "2" })),
+    h.div
+      .attr("data-frame", "bottom")
+      .class(css(edge, { bottom: "0", left: "0", right: "0", height: "2" })),
+    h.div
+      .attr("data-frame", "left")
+      .class(css(edge, { top: "0", left: "0", bottom: "0", width: "2" })),
+    h.div.attr("data-frame", "tab").class(
       css({
         display: "none",
         md: { display: "block" },
@@ -32,7 +40,7 @@ export const Frame = <M>(h: Html.H<M>) => {
         borderLeftWidth: "0",
       }),
     ),
-    h.div.class(
+    h.div.attr("data-frame", "tab").class(
       css({
         display: "none",
         md: { display: "flex" },

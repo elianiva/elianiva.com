@@ -205,6 +205,16 @@ export const globalCss = {
     animationPlayState: "paused",
   },
 
+  // The home page's opening (`app/lib/entrance.ts`). `index.html` sets `data-fx="intro"` before the
+  // first paint, so the page stays hidden until the script holds every cell at its first frame. If
+  // the script never runs, the page shows anyway after 4s.
+  "html[data-fx=intro] .cells-enter, html[data-fx=intro] [data-frame]": {
+    opacity: "0",
+    animation: "fx-failsafe 0s 4s forwards",
+  },
+  // The opening replaces the cells' rise; turning it back on afterwards would replay it.
+  "html[data-fx] .cells-enter > *": { animationName: "none, pat-drift" },
+
   // Cells rise into place when a page opens, one after another.
   ".cells-enter > *": {
     animation: `cell-in 300ms ${ease} backwards, pat-drift var(--pat-dur, 2s) linear infinite paused`,
@@ -248,6 +258,7 @@ export const keyframes = {
   "fs-breathe": { from: { opacity: "0" }, to: { opacity: "calc(var(--alpha) * 0.5)" } },
   "cell-in": { from: { transform: "translateY(10px)" } },
   "fade-in": { from: { opacity: "0" } },
+  "fx-failsafe": { to: { opacity: "1" } },
   "delight-hop": {
     "35%": { transform: "translateY(-0.14em) rotate(var(--tilt))" },
     "70%": { transform: "translateY(0.02em)" },

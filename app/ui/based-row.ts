@@ -87,8 +87,11 @@ export const LastPushTagNoDeps = Html.component({
   update: (_$, message) => clockUpdate(message),
   subscriptions: () => [ticks],
   view: (h, { now }) => {
-    const push = activityOf(h.queries.activity)?.push;
-    if (now === null || !push) return h.span;
+    const result = h.queries.activity;
+    const push = activityOf(result)?.push;
+    // `data-pending` until GitHub answers; the home page's opening waits on it.
+    if (now === null || AsyncResult.isInitial(result)) return h.span.attr("data-pending", "");
+    if (!push) return h.span;
     return h.p.class(css({ fontFamily: "mono", fz: "xs", color: "pink.950/70" })).children(
       h.span.class(css({ color: "pink.400" })).children("#pushed"),
       " ",
@@ -194,7 +197,13 @@ const last = (repo: string) => repo.split("/").pop() ?? repo;
  */
 export const StatusBoard = <M>(
   h: Html.H<M>,
-  options: { activity: GitHubActivity | null; now: number | null; board: StatusBoardData },
+  options: {
+    activity: GitHubActivity | null;
+    now: number | null;
+    board: StatusBoardData;
+    /** GitHub or the clock has not answered yet: the home page's opening waits on it. */
+    pending: boolean;
+  },
 ) => {
   const { activity, now } = options;
   const { role, post, project } = options.board;
@@ -210,107 +219,112 @@ export const StatusBoard = <M>(
     }),
     children: [
       h.div.class(css({ display: "flex", flex: "1", flexDirection: "column", gap: "3" })).children(
-        h.ul.class(css({ mt: "auto" })).children(
-          activity && activity.recent.length > 0
-            ? BoardRow(
-                h,
-                { code: "Recently", when: "this week" },
-                h.span
-                  .class(css({ display: "flex", minWidth: "0", flexWrap: "wrap", columnGap: "2" }))
-                  .children(
-                    activity.recent.slice(0, 3).map(({ repo, commits }) =>
-                      h.a
-                        .key(repo)
-                        .class(MONO_LINK)
-                        .attrs({ href: gh(repo), ...ext })
-                        .children(
-                          last(repo),
-                          h.span
-                            .class(css({ ml: "1", color: "pink.300/60" }))
-                            .children(`×${commits}`),
-                        ),
+        h.ul
+          .attr("data-fx", "board")
+          .class(css({ mt: "auto" }))
+          .children(
+            activity && activity.recent.length > 0
+              ? BoardRow(
+                  h,
+                  { code: "Recently", when: "this week" },
+                  h.span
+                    .class(
+                      css({ display: "flex", minWidth: "0", flexWrap: "wrap", columnGap: "2" }),
+                    )
+                    .children(
+                      activity.recent.slice(0, 3).map(({ repo, commits }) =>
+                        h.a
+                          .key(repo)
+                          .class(MONO_LINK)
+                          .attrs({ href: gh(repo), ...ext })
+                          .children(
+                            last(repo),
+                            h.span
+                              .class(css({ ml: "1", color: "pink.300/60" }))
+                              .children(`×${commits}`),
+                          ),
+                      ),
                     ),
-                  ),
-              )
-            : null,
-          role
-            ? BoardRow(
-                h,
-                { code: "Work", when: role.time },
-                h.a
-                  .class(PLAIN_LINK)
-                  .attrs(role.href ? { href: role.href, ...ext } : ext)
-                  .children(role.company),
-                h.span.class(DIM).children(role.position),
-              )
-            : null,
-          activity?.push
-            ? BoardRow(
-                h,
-                { code: "Pushed", when: ago(activity.push.at) },
-                h.a
-                  .class(MONO_LINK_FIXED)
-                  .attrs({ href: gh(activity.push.repo), ...ext })
-                  .children(last(activity.push.repo)),
-                activity.push.message ? h.span.class(DIM).children(activity.push.message) : null,
-              )
-            : null,
-          activity?.release
-            ? BoardRow(
-                h,
-                { code: "Shipped", when: ago(activity.release.at) },
-                h.a
-                  .class(MONO_LINK)
-                  .attrs({
-                    href: `${gh(activity.release.repo)}/releases/tag/${activity.release.tag}`,
-                    ...ext,
-                  })
-                  .children(`${last(activity.release.repo)} ${activity.release.tag}`),
-              )
-            : null,
-          activity?.pr
-            ? BoardRow(
-                h,
-                { code: activity.pr.merged ? "Merged" : "Opened", when: ago(activity.pr.at) },
-                h.a
-                  .class(MONO_LINK_FIXED)
-                  .attrs({ href: `${gh(activity.pr.repo)}/pull/${activity.pr.number}`, ...ext })
-                  .children(`${last(activity.pr.repo)}#${activity.pr.number}`),
-                h.span.class(DIM).children(activity.pr.title),
-              )
-            : null,
-          project
-            ? BoardRow(
-                h,
-                { code: "Built", when: ago(project.date) },
-                h.a
-                  .class(PLAIN_LINK_FIXED)
-                  .attr("href", `/projects/${project.slug}`)
-                  .children(project.title),
-                h.span.class(DIM).children(project.description),
-              )
-            : null,
-          post
-            ? BoardRow(
-                h,
-                { code: "Wrote", when: ago(post.date) },
-                h.a.class(PLAIN_LINK).attr("href", `/posts/${post.slug}`).children(post.title),
-              )
-            : null,
-          activity?.starred
-            ? BoardRow(
-                h,
-                { code: "Starred", when: ago(activity.starred.at) },
-                h.a
-                  .class(MONO_LINK)
-                  .attrs({ href: gh(activity.starred.repo), ...ext })
-                  .children(activity.starred.repo),
-              )
-            : null,
-        ),
+                )
+              : null,
+            role
+              ? BoardRow(
+                  h,
+                  { code: "Work", when: role.time },
+                  h.a
+                    .class(PLAIN_LINK)
+                    .attrs(role.href ? { href: role.href, ...ext } : ext)
+                    .children(role.company),
+                  h.span.class(DIM).children(role.position),
+                )
+              : null,
+            activity?.push
+              ? BoardRow(
+                  h,
+                  { code: "Pushed", when: ago(activity.push.at) },
+                  h.a
+                    .class(MONO_LINK_FIXED)
+                    .attrs({ href: gh(activity.push.repo), ...ext })
+                    .children(last(activity.push.repo)),
+                  activity.push.message ? h.span.class(DIM).children(activity.push.message) : null,
+                )
+              : null,
+            activity?.release
+              ? BoardRow(
+                  h,
+                  { code: "Shipped", when: ago(activity.release.at) },
+                  h.a
+                    .class(MONO_LINK)
+                    .attrs({
+                      href: `${gh(activity.release.repo)}/releases/tag/${activity.release.tag}`,
+                      ...ext,
+                    })
+                    .children(`${last(activity.release.repo)} ${activity.release.tag}`),
+                )
+              : null,
+            activity?.pr
+              ? BoardRow(
+                  h,
+                  { code: activity.pr.merged ? "Merged" : "Opened", when: ago(activity.pr.at) },
+                  h.a
+                    .class(MONO_LINK_FIXED)
+                    .attrs({ href: `${gh(activity.pr.repo)}/pull/${activity.pr.number}`, ...ext })
+                    .children(`${last(activity.pr.repo)}#${activity.pr.number}`),
+                  h.span.class(DIM).children(activity.pr.title),
+                )
+              : null,
+            project
+              ? BoardRow(
+                  h,
+                  { code: "Built", when: ago(project.date) },
+                  h.a
+                    .class(PLAIN_LINK_FIXED)
+                    .attr("href", `/projects/${project.slug}`)
+                    .children(project.title),
+                  h.span.class(DIM).children(project.description),
+                )
+              : null,
+            post
+              ? BoardRow(
+                  h,
+                  { code: "Wrote", when: ago(post.date) },
+                  h.a.class(PLAIN_LINK).attr("href", `/posts/${post.slug}`).children(post.title),
+                )
+              : null,
+            activity?.starred
+              ? BoardRow(
+                  h,
+                  { code: "Starred", when: ago(activity.starred.at) },
+                  h.a
+                    .class(MONO_LINK)
+                    .attrs({ href: gh(activity.starred.repo), ...ext })
+                    .children(activity.starred.repo),
+                )
+              : null,
+          ),
       ),
     ],
-  });
+  }).attr("data-pending", options.pending ? "" : undefined);
 };
 
 /**
@@ -328,7 +342,12 @@ export const StatusTileNoDeps = Html.component({
   update: (_$, message) => clockUpdate(message),
   subscriptions: () => [ticks],
   view: (h, { now }) =>
-    StatusBoard(h, { activity: activityOf(h.queries.activity), now, board: h.props.board }),
+    StatusBoard(h, {
+      activity: activityOf(h.queries.activity),
+      now,
+      board: h.props.board,
+      pending: now === null || AsyncResult.isInitial(h.queries.activity),
+    }),
 });
 export const StatusTile = StatusTileNoDeps.pipe(
   Component.provide(GetGitHubActivity.layer, { server: false }),
