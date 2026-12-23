@@ -66,8 +66,9 @@ export const PageHead = <M, K extends View.Children<M>, A extends View.Children<
  * Hatched cells that close the last row of a box, so a short row never leaves
  * a hole without hairlines. `used` counts the columns the cells before it take
  * in the run; each breakpoint (2, 4, and 6 columns) fills its own remainder.
+ * A box with several runs gives each its own `key`.
  */
-export const Fill = <M>(h: Html.H<M>, used: number) => {
+export const Fill = <M>(h: Html.H<M>, used: number, key = "fill") => {
   const left = (cols: number) => (cols - (used % cols)) % cols;
   const base: Style = { borderRightWidth: "1px", borderBottomWidth: "1px", borderColor: ruleColor };
   const fills: { n: number; show: Style }[] = [
@@ -78,7 +79,7 @@ export const Fill = <M>(h: Html.H<M>, used: number) => {
   return fills.map(({ n, show }, i) =>
     n > 0
       ? h.div
-          .key(`fill-${i}`)
+          .key(`${key}-${i}`)
           .class(css(base, show), tone("hatch"))
           .attr("aria-hidden", "true")
           .style({ gridColumn: `span ${n}` })

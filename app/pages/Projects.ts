@@ -128,7 +128,7 @@ const ProjectShelf = <M>(h: HtmlNs.H<M>, group: Group) => [
       ],
     }).key(project.slug),
   ),
-  ...Fill(h, group.projects.length + 1),
+  ...Fill(h, group.projects.length + 1, `fill-${group.type}`),
 ];
 
 /**
