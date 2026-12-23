@@ -44,7 +44,8 @@ const project = z.object({
   featured: z.boolean().optional().default(false),
   date,
   description: z.string(),
-  source: z.url(),
+  /** Absent when the repository is private. */
+  source: z.url().optional(),
   demo: z.url().optional().nullable(),
   type: z.enum(["personal", "open-source", "assignment"]),
   stack: z.array(z.tuple([z.string(), z.url()])),

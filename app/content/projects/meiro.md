@@ -3,6 +3,7 @@ title: Meiro
 date: 2026-10-08
 description: A native desktop player for YouTube Music, with its own interface instead of a Chromium web front end.
 source: https://github.com/elianiva/meiro
+demo: https://meiro.elianiva.com
 type: personal
 featured: true
 stack:

@@ -3,6 +3,8 @@ import { css } from "../../styled-system/css";
 import type { Style } from "./box";
 
 const PROJECT_ICONS: Record<string, string> = {
+  kotori: "/assets/project-icons/kotori.webp",
+  "jisho-lens": "/assets/project-icons/jisho-lens.webp",
   meiro: "/assets/project-icons/meiro.webp",
   nook: "/assets/project-icons/nook.svg",
   quorum: "/assets/project-icons/quorum.webp",

@@ -1,10 +1,12 @@
 ---
 title: Jisho Lens
-date: 2022-06-08
-description: Yomichan for Android with Google Lens-like feature
+date: 2026-12-23
+description: Look up Japanese words on any Android screen.
 source: https://github.com/elianiva/jisho-lens
+demo: https://lens.elianiva.com
 type: personal
-featured: false
+featured: true
+image: cover.webp
 stack:
   - ["Kotlin", "https://kotlinlang.org"]
   - ["Jetpack Compose", "https://developer.android.com/compose"]
@@ -19,18 +21,23 @@ cv:
 
 ## Background
 
-**Jisho Lens** is an android app to help you learn Japanese. It basically works like Yomichan. I also took the idea of Googe Lens, hence the name Jisho _Lens_. It works by scanning your screen and tries to find any Japanese text and make it clickable. After you click the word, there will be a pop-up about the detail of the word.
+Jisho Lens is an Android app that reads Japanese on any screen and looks words up in [Yomitan](https://github.com/yomidevs/yomitan) dictionaries. Open it over a chat, a game, or a web page, tap a word, and read the entry.
 
-## Technical Details
+I released the first version in 2022, built with Flutter. Version 2 is a native rewrite in Kotlin and Jetpack Compose, released in December 2026.
 
-I made the app using Flutter and Riverpod as the state manager. I didn't choose BLoC because that looks a bit too complicated for me who just want a simple state manager. I didn't choose GetX either because it has too much stuff, I just want a state manager, not a mini-framework that sits on top of Flutter. The reason why I chose Riverpod specifically instead of Provider which is made by the same author is because Riverpod tries to address some issues with Provider, at least that's what it said on its website. Also, I prefer how Riverpod works since it doesn't require the `BuildContext` or other Flutter specific things to run.
+## What it does
 
-## Features
+- Freezes the current screen and highlights its Japanese when you use Android's assistant gesture. Tap a word, or slide a finger along a line.
+- Shows furigana in study mode, underlines the words you don't know, and counts the ones you do.
+- Reads from the camera, photos, text files, and subtitles.
+- Finds the dictionary form of conjugated words. 食べさせられた finds 食べる, and the entry shows each step in between.
+- Adds a word to AnkiDroid with its reading, meanings, pitch accent, and the sentence you found it in.
+- Brings back words you looked up after 1, 3, 7, 16, and 35 days.
 
-- OCR based word scanner (using MLKit)
-- Searchable word using local dictionary
-- Dark Mode
-- Kanji breakdown (radicals, meaning, etc)
-- Example sentences
-- History and bookmark
-- Kanji drawing (not perfect though)
+## How it works
+
+The lens uses Android's Assist API, so it needs no screen sharing or accessibility service. Android takes the screenshot and hands it to the app, which keeps it in memory and drops it when the lens closes.
+
+PP-OCRv5 reads the text on the phone through ONNX Runtime. Kuromoji splits it into words, and SQLite stores and searches the imported dictionaries. The app goes online only to download dictionaries and a font for the headwords.
+
+It needs Android 8.0 or later on a 64-bit ARM phone. Some apps, such as banking apps, block screenshots, so the lens can't read them.

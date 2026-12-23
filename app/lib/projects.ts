@@ -16,7 +16,7 @@ export type ProjectSummary = {
 export type ProjectNeighbour = { slug: string; title: string };
 
 export type ProjectDetail = {
-  project: ProjectSummary & { source: string; demo: string | null };
+  project: ProjectSummary & { source: string | null; demo: string | null };
   prevProject: ProjectNeighbour | null;
   nextProject: ProjectNeighbour | null;
 };
@@ -56,7 +56,11 @@ export const getProject = (projects: readonly ProjectDoc[], slug: string): Proje
   const project = sorted[index];
   if (!project) return null;
   return {
-    project: { ...toSummary(project), source: project.source, demo: project.demo ?? null },
+    project: {
+      ...toSummary(project),
+      source: project.source ?? null,
+      demo: project.demo ?? null,
+    },
     prevProject: toNeighbour(sorted[index + 1]),
     nextProject: toNeighbour(sorted[index - 1]),
   };

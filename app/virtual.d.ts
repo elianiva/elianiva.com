@@ -22,7 +22,8 @@ declare module "virtual:content" {
     /** `YYYY-MM-DD`. */
     date: string;
     description: string;
-    source: string;
+    /** Absent when the repository is private. */
+    source?: string;
     demo?: string | null;
     type: "personal" | "open-source" | "assignment";
     stack: [string, string][];

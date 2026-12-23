@@ -89,7 +89,9 @@ const ProjectNoDeps = Html.component({
     };
 
     const buttons: { label: string; href: string; icon: IconName }[] = [
-      { label: "Source", href: project.source, icon: "github-logo-duotone" },
+      ...(project.source
+        ? [{ label: "Source", href: project.source, icon: "github-logo-duotone" as const }]
+        : []),
       ...(project.demo
         ? [{ label: "Visit", href: project.demo, icon: "globe-hemisphere-west-duotone" as const }]
         : []),
@@ -190,30 +192,34 @@ const ProjectNoDeps = Html.component({
             ),
         ),
       }),
-      project.image
-        ? Cell(h, {
-            span: "w4",
-            style: css.raw({ p: "0" }),
-            children: [
-              h.img
-                .attrs({
-                  src: `/assets/projects/${project.slug}/${project.image}`,
-                  alt: project.title,
-                  loading: "lazy",
-                  decoding: "async",
-                })
-                .class(css({ display: "block", width: "100%", bg: "pink.100" })),
-            ],
-          })
-        : null,
       Cell(h, {
         as: "div",
         span: "w3",
-        style: css.raw({ p: "4", py: "8", md: { p: "10" } }),
+        style: css.raw({ gap: "0", p: "0", md: { p: "0" } }),
         children: [
+          project.image
+            ? h.img
+                .attrs({
+                  src: `/assets/projects/${project.slug}/${project.image}`,
+                  alt: `${project.title} screenshot`,
+                  width: "16",
+                  height: "9",
+                  decoding: "async",
+                })
+                .class(css({ display: "block", width: "100%", height: "auto", bg: "pink.100" }))
+            : null,
           h.article
             .class(
-              css({ mx: "auto", width: "100%", maxWidth: "66ch", fontFamily: "body" }),
+              css({
+                mx: "auto",
+                width: "100%",
+                // 66ch of text plus the padding on both sides.
+                maxWidth: "calc(66ch + 5rem)",
+                px: "4",
+                py: "8",
+                fontFamily: "body",
+                md: { p: "10" },
+              }),
               "prose",
             )
             .children(

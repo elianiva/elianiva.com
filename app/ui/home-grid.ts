@@ -250,25 +250,31 @@ const IntroCell = <M>(h: Html.H<M>) => {
               " on software that makes aviation operations easier: less paperwork, fewer handoffs, and records that keep up with the people doing the work.",
             ),
             h.p.class(prose).children(
-              "Outside work, I tinker with my own things. ",
+              "Outside work, I tinker with a semi-realistic system design game called ",
               AppPill(h, {
                 name: "Quorum",
                 href: "https://playquorum.dev",
                 icon: "/assets/project-icons/quorum.webp",
               }),
-              " is a game about designing systems that survive real traffic. ",
+              ". I also built my own product ",
+              AppPill(h, {
+                name: "Kotori",
+                href: "https://trykotori.com",
+                icon: "/assets/project-icons/kotori.webp",
+              }),
+              " that focuses on learning Japanese output. I also have ",
+              AppPill(h, {
+                name: "Jisho Lens",
+                href: "https://lens.elianiva.com",
+                icon: "/assets/project-icons/jisho-lens.webp",
+              }),
+              " that looks up Japanese on any Android screen, and ",
               AppPill(h, {
                 name: "Meiro",
-                href: "https://github.com/elianiva/meiro",
+                href: "https://meiro.elianiva.com",
                 icon: "/assets/project-icons/meiro.webp",
               }),
-              " is a desktop YouTube Music client that feels native, and ",
-              AppPill(h, {
-                name: "Mizook",
-                href: "https://github.com/elianiva/mizook",
-                icon: "/assets/project-icons/mizook.webp",
-              }),
-              " is my own assistant: chat, a bot, and an agent that runs on its own.",
+              " which is my own lightweight desktop YouTube Music client.",
             ),
           ),
       ),
@@ -673,7 +679,7 @@ const ExperienceCell = <M>(h: Html.H<M>) => {
 };
 
 /** The three projects the home page shows, in order. */
-const FEATURED = ["quorum", "meiro", "mizook"];
+const FEATURED = ["quorum", "kotori", "jisho-lens"];
 const PROJECT_AT: Style[] = [
   { xl: { gridColumn: "3", gridRow: "3" } },
   { xl: { gridColumn: "4", gridRow: "3" } },
