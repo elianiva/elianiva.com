@@ -25,7 +25,7 @@ export const Neighbours = Html.component({
   head: () => [
     ...seoHead({
       title: "Neighbours",
-      description: "Cool people I know on the web, go check them out!",
+      description: "I know these cool people on the web. Go check them out.",
       ogImage: ogPageImageUrl("neighbours"),
       path: "/neighbours",
     }),
@@ -36,7 +36,7 @@ export const Neighbours = Html.component({
       PageHead(h, {
         title: "Neighbours",
         tone: "sky",
-        kicker: ["A bunch of cool people I know or have run into on the web. Go say hi."],
+        kicker: ["I know these cool people or ran into them on the web. Go say hi."],
         aside: [
           h.p
             .class(
@@ -53,7 +53,7 @@ export const Neighbours = Html.component({
             .children(String(people.length)),
           h.p
             .class(css({ fontFamily: "mono", fontSize: "11px", color: "pink.950/60" }))
-            .children("sites worth a visit"),
+            .children("sites to visit"),
         ],
       }),
       people.map((person, i) =>

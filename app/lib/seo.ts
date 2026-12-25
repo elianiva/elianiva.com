@@ -211,7 +211,7 @@ export function personJsonLd() {
     email: `mailto:${sites.email}`,
     jobTitle: "Product Engineer",
     description:
-      "Software engineer focused on frontend and design engineering. Building interfaces that don't annoy people.",
+      "Software engineer who focuses on frontend and design engineering, and builds interfaces that don't annoy people.",
     sameAs: [
       sites.github,
       sites.twitter,
@@ -254,7 +254,7 @@ function profilePageJsonLd() {
     "@id": `${siteUrl}/#webpage`,
     url: siteUrl,
     name: `${sites.siteName} — ${profile.name}`,
-    description: `Personal website, blog, and portfolio of ${profile.name} (${profile.handle}) — software engineer, design engineering, open source.`,
+    description: `${profile.name} (${profile.handle}) builds software, writes about design engineering, and contributes to open source.`,
     isPartOf: { "@id": `${siteUrl}/#website` },
     about: { "@id": `${siteUrl}/#person` },
     mainEntity: { "@id": `${siteUrl}/#person` },

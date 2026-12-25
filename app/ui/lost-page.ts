@@ -5,7 +5,7 @@ import { Postmark } from "./pagehead";
 
 const COPY = {
   page: "This page drifted off somewhere. The URL you opened does not exist here anymore.",
-  post: "This post shelf is empty. Maybe it drifted out of the archive.",
+  post: "Nothing sits on this post shelf. Maybe the post drifted out of the archive.",
   project: "This project has not materialized. Maybe check the project list again.",
 } as const;
 

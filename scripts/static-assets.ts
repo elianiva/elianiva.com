@@ -120,7 +120,7 @@ export function buildLlmsTxt(
   return [
     `# ${profile.name} (${profile.handle})`,
     "",
-    `> Product engineer, mostly web, based in ${profile.location} and working remotely.`,
+    `> Product engineer in ${profile.location}. I build mostly for the web and work remotely.`,
     "",
     "## Contact",
     "",
@@ -327,12 +327,16 @@ export async function renderOgImages(root: string, outDir: string, specs: OgSpec
 
 export const OG_PAGES = [
   { title: "elianiva", subtitle: "software engineer · open source", file: "home.png" },
-  { title: "Posts", subtitle: "All blog posts", file: "posts.png" },
+  { title: "Posts", subtitle: "Read all my blog posts", file: "posts.png" },
   { title: "Projects", subtitle: "Things I've built", file: "projects.png" },
-  { title: "Work", subtitle: "Experience and open source", file: "work.png" },
+  { title: "Work", subtitle: "Where I worked and what I built", file: "work.png" },
   { title: "Uses", subtitle: "Stuff I actually use", file: "uses.png" },
   { title: "Neighbours", subtitle: "Cool people I know on the web", file: "neighbours.png" },
-  { title: "Music", subtitle: "Recently played tracks via Kiku", file: "music.png" },
+  {
+    title: "Music",
+    subtitle: "See what I played recently, scrobbled with Kiku",
+    file: "music.png",
+  },
 ];
 
 /**

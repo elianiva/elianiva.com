@@ -21,9 +21,9 @@ cv:
 
 ## Background
 
-Jisho Lens is an Android app that reads Japanese on any screen and looks words up in [Yomitan](https://github.com/yomidevs/yomitan) dictionaries. Open it over a chat, a game, or a web page, tap a word, and read the entry.
+Jisho Lens reads Japanese on any Android screen and looks words up in [Yomitan](https://github.com/yomidevs/yomitan) dictionaries. Open it over a chat, a game, or a web page, tap a word, and read the entry.
 
-I released the first version in 2022, built with Flutter. Version 2 is a native rewrite in Kotlin and Jetpack Compose, released in December 2026.
+I built the first version with Flutter and released it in 2022. For version 2, I rewrote it natively in Kotlin and Jetpack Compose and released it in December 2026.
 
 ## What it does
 

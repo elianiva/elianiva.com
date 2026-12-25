@@ -28,7 +28,7 @@ export const Posts = Html.component({
   head: () =>
     seoHead({
       title: "Posts",
-      description: "All blog posts",
+      description: "Read all my blog posts",
       ogImage: ogPageImageUrl("posts"),
       path: "/posts",
     }),
@@ -44,7 +44,9 @@ export const Posts = Html.component({
         PageHead(h, {
           title: "Posts",
           tone: "sky",
-          kicker: [h.text("Notes on editors, the web, Japanese, and the tools I keep rebuilding.")],
+          kicker: [
+            h.text("I write about editors, the web, Japanese, and the tools I keep rebuilding."),
+          ],
           aside: [
             h.p
               .class(

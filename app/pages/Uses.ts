@@ -202,7 +202,7 @@ export const Uses = Html.component({
       PageHead(h, {
         title: "Uses",
         tone: "white",
-        kicker: ["These are the things that I use on a daily basis, and reasons why I use them."],
+        kicker: ["I use these things every day, and I explain why I picked each one."],
         aside: [
           h.p
             .class(

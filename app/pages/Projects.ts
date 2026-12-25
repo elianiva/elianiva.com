@@ -166,7 +166,7 @@ export const Projects = Html.component({
         title: "Projects",
         tone: "hot",
         kicker: [
-          "Apps, tools, and experiments, from my first CRUD app to the ones I use every day.",
+          "I build apps, tools, and experiments. Browse from my first CRUD app to the ones I use every day.",
         ],
         aside: [
           h.p

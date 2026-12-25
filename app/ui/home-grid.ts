@@ -208,7 +208,7 @@ const IntroCell = <M>(h: Html.H<M>) => {
             "Dicha Z",
             h.span
               .class(css({ color: "pink.500" }))
-              .attr("title", "Yes, this is where the username comes from")
+              .attr("title", "Yes, the username comes from here")
               .children("elianiva"),
             "n Arkana",
           ),
@@ -224,7 +224,11 @@ const IntroCell = <M>(h: Html.H<M>) => {
             }),
           )
           .attr("data-fx", "rise")
-          .children("I care about making fast software that’s ", DelightfulWord(h, 0), " to use."),
+          .children(
+            "I care about making fast software that feels ",
+            DelightfulWord(h, 0),
+            " to use.",
+          ),
         h.div
           .attr("data-fx", "lines")
           .class(
@@ -274,7 +278,7 @@ const IntroCell = <M>(h: Html.H<M>) => {
                 href: "https://meiro.elianiva.com",
                 icon: "/assets/project-icons/meiro.webp",
               }),
-              " which is my own lightweight desktop YouTube Music client.",
+              ", my own lightweight desktop YouTube Music client.",
             ),
           ),
       ),
@@ -382,7 +386,7 @@ const GitCell = <M>(h: Html.H<M>, data: ContributionsResponse | null) => {
             )
         : h.p
             .class(css({ fz: "sm", color: "pink.950/65" }))
-            .children("The contribution count did not load. It is on GitHub."),
+            .children("The contribution count did not load. You can find it on GitHub."),
       h.div
         .class(
           css({ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "3" }),

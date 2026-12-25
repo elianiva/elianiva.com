@@ -300,7 +300,7 @@ export const Work = Html.component({
             href: "https://aerotalon.com",
             icon: "/assets/company-favicons/aerotalon.jpg",
           }),
-          " on aviation operations software. With AI making software cheaper to build, I think it\u2019s even more important to make it with care. I like fixing the things that frustrate people.",
+          " on aviation operations software. With AI making software cheaper to build, I think making it with care matters even more. I like fixing the things that frustrate people.",
         ],
         aside: [
           h.p

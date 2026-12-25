@@ -18,7 +18,7 @@ export const Music = Html.component({
   head: () => [
     ...seoHead({
       title: "Music",
-      description: "Recently played tracks via Kiku",
+      description: "See what I played recently, scrobbled with Kiku",
       ogImage: ogPageImageUrl("music"),
       path: "/music",
     }),
@@ -29,7 +29,7 @@ export const Music = Html.component({
         title: "Music",
         tone: "pink",
         kicker: [
-          "These are just vibes, pure vibes. Scrobbled using ",
+          "Just vibes, pure vibes. I scrobble them with ",
           h.a
             .attrs({ href: KIKU_URL, ...ext })
             .class(textLink)

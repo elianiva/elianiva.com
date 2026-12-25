@@ -1,7 +1,7 @@
 ---
 title: Kotori
 date: 2026-11-14
-description: Japanese speaking practice, from N5 to N1.
+description: Practise speaking Japanese, from N5 to N1.
 demo: https://trykotori.com
 type: personal
 featured: true
@@ -17,7 +17,7 @@ stack:
 
 ## Background
 
-I'm learning Japanese, and speaking is my wall. I understand it fine, but I freeze or mix up words when I have to talk. Kotori (小鳥, "little bird") is where I get the messy attempts out alone before I talk to a real person.
+I study Japanese, and I hit a wall when I speak. I understand it fine, but I freeze or mix up words when I have to talk. Kotori (小鳥, "little bird") lets me get the messy attempts out alone before I talk to a real person.
 
 ## How it works
 
@@ -32,8 +32,8 @@ The recording goes straight to the AI without a transcription step, so pauses, h
 - **Grammar games** take one JLPT grammar point and make you fill in blanks or finish a sentence.
 - **Reading** adds furigana, word meanings, grammar notes, and a translation to any Japanese text you paste. Each one turns on separately.
 
-There are 15 levels, from Low N5 to High N1.
+Pick from 15 levels, from Low N5 to High N1.
 
 ## Limits
 
-The AI still gets things wrong. Use Kotori to warm up for real conversations, not to replace them. Every check is a paid AI call, so practice runs on credits and there is no free trial.
+The AI still gets things wrong. Use Kotori to warm up for real conversations, not to replace them. Every check makes a paid AI call, so practice runs on credits and Kotori offers no free trial.
